@@ -32,7 +32,7 @@ class TotpModel extends AbstractModel
             $value = $value->value;
         }
 
-        $this->set('method', $value);
+        $this->set('method', $this->nullify($value));
         return $this;
     }
 
