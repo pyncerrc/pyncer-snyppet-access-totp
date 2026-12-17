@@ -183,6 +183,8 @@ class PutTotpItemModule extends AbstractModule
             );
         }
 
+        $model->setMethod($method);
+
         $regenerate = $this->parsedBody->getBool('regenerate');
 
         if ($model->getSecret() === '' || $regenerate) {
@@ -190,9 +192,11 @@ class PutTotpItemModule extends AbstractModule
 
             $model->setSecret($totp->getSecret());
             $regenerate = true;
-        }
 
-        $model->setMethod($method);
+            if ($method === TotpMethod::APP && $this->getConfirmAppCode()) {
+                $enabled = false;
+            }
+        }
 
         if ($enabled &&
             !$regenerate &&
@@ -205,13 +209,7 @@ class PutTotpItemModule extends AbstractModule
             } else {
                 $totp = TOTP::createFromSecret($model->getSecret());
 
-                $period = match ($method) {
-                    TotpMethod::APP => PYNCER_ACCESS_TOTP_METHOD_APP_PERIOD,
-                    TotpMethod::EMAIL => PYNCER_ACCESS_TOTP_METHOD_EMAIL_PERIOD,
-                    TotpMethod::PHONE => PYNCER_ACCESS_TOTP_METHOD_PHONE_PERIOD,
-                };
-
-                $totp->setPeriod($period);
+                $totp->setPeriod(PYNCER_ACCESS_TOTP_METHOD_APP_PERIOD);
 
                 if (!$totp->verify($code, null, 5)) {
                     $errors['code'] = 'invalid';
@@ -266,17 +264,11 @@ class PutTotpItemModule extends AbstractModule
         ];
 
         if ($model->getMethod() === TotpMethod::APP &&
-            $model->getEnabled()
+            $this->parsedBody->getBool('enabled')
         ) {
             $totp = TOTP::createFromSecret($model->getSecret());
 
-            $period = match ($model->getMethod()) {
-                TotpMethod::APP => PYNCER_ACCESS_TOTP_METHOD_APP_PERIOD,
-                TotpMethod::EMAIL => PYNCER_ACCESS_TOTP_METHOD_EMAIL_PERIOD,
-                TotpMethod::PHONE => PYNCER_ACCESS_TOTP_METHOD_PHONE_PERIOD,
-            };
-
-            $totp->setPeriod($period);
+            $totp->setPeriod(PYNCER_ACCESS_TOTP_METHOD_APP_PERIOD);
 
             $loginMethod = $this->getLoginMethod();
 
