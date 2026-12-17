@@ -16,7 +16,7 @@ class Install extends AbstractInstall
             ->serial('id')
             ->int('user_id', IntSize::BIG)->index()
             ->enum('method', ['app', 'email', 'phone'])->default('app')->index()
-            ->string('secret', 64)->index()
+            ->string('secret', 250)->index()
             ->bool('enabled')->default(false)->index()
             ->index('#unique', 'user_id')->unique()
             ->foreignKey(null, 'user_id')

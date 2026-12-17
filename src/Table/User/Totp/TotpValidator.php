@@ -39,7 +39,7 @@ class TotpValidator extends AbstractValidator
         $this->addRules(
             'secret',
             new StringRule(
-                maxLength: 64,
+                maxLength: 250,
                 allowNull: true,
             ),
         );
